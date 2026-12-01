@@ -9,7 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
-import { Canvas, useThree } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Bvh,
   Center,
@@ -23,7 +23,10 @@ import {
   Box3,
   MathUtils,
   MeshStandardMaterial,
+  Plane,
+  Raycaster,
   Spherical,
+  Vector2,
   Vector3,
 } from "three";
 import maleUrl from "open-anatomy-3d/models/anatomy-male.glb?url";
@@ -93,6 +96,107 @@ function CameraFit({ controlsRef, modelRef, sex, onReady }) {
   useEffect(() => {
     onReady();
   }, [onReady]);
+  return null;
+}
+
+function TouchZoomAnchor({ controlsRef, modelRef }) {
+  const { gl, invalidate } = useThree();
+  const followTouchRef = useRef(null);
+
+  // OrbitControls updates at -1. Correct its center-based pinch before rendering.
+  useFrame(() => followTouchRef.current?.(), -0.5);
+
+  useEffect(() => {
+    const element = gl.domElement;
+    const document = element.ownerDocument;
+    const pointers = new Map();
+    const raycaster = new Raycaster();
+    const pointer = new Vector2();
+    const plane = new Plane();
+    const normal = new Vector3();
+    const anchor = new Vector3();
+    const intersection = new Vector3();
+    const offset = new Vector3();
+    let pinching = false;
+
+    function updateRay(controls) {
+      const [first, second] = [...pointers.values()];
+      const bounds = element.getBoundingClientRect();
+      pointer.set(
+        ((first.x + second.x) / 2 - bounds.left) / bounds.width * 2 - 1,
+        -((first.y + second.y) / 2 - bounds.top) / bounds.height * 2 + 1,
+      );
+      controls.object.updateMatrixWorld();
+      raycaster.setFromCamera(pointer, controls.object);
+    }
+
+    function beginPinch() {
+      const controls = controlsRef.current;
+      pinching = false;
+      if (pointers.size !== 2 || !controls?.enabled) return;
+      updateRay(controls);
+      const meshes = [];
+      modelRef.current?.traverseVisible((object) => {
+        if (object.isMesh) meshes.push(object);
+      });
+      const hit = raycaster.intersectObjects(meshes, false)[0];
+      controls.object.getWorldDirection(normal);
+      plane.setFromNormalAndCoplanarPoint(normal, hit?.point || controls.target);
+      pinching = raycaster.ray.intersectPlane(plane, anchor) !== null;
+    }
+
+    function followTouch() {
+      const controls = controlsRef.current;
+      if (!pinching || pointers.size !== 2 || !controls?.enabled) return;
+      updateRay(controls);
+      if (!raycaster.ray.intersectPlane(plane, intersection)) return;
+      offset.subVectors(anchor, intersection);
+      controls.object.position.add(offset);
+      controls.target.add(offset);
+      controls.object.updateMatrixWorld();
+    }
+
+    function pointerDown(event) {
+      if (event.pointerType !== "touch") return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      beginPinch();
+    }
+
+    function pointerMove(event) {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pinching) invalidate();
+    }
+
+    function pointerUp(event) {
+      if (!pointers.has(event.pointerId)) return;
+      followTouch();
+      pointers.delete(event.pointerId);
+      beginPinch();
+      invalidate();
+    }
+
+    function clearPointers() {
+      pointers.clear();
+      pinching = false;
+    }
+
+    followTouchRef.current = followTouch;
+    element.addEventListener("pointerdown", pointerDown, true);
+    document.addEventListener("pointermove", pointerMove, true);
+    document.addEventListener("pointerup", pointerUp, true);
+    document.addEventListener("pointercancel", pointerUp, true);
+    document.defaultView.addEventListener("blur", clearPointers);
+    return () => {
+      followTouchRef.current = null;
+      element.removeEventListener("pointerdown", pointerDown, true);
+      document.removeEventListener("pointermove", pointerMove, true);
+      document.removeEventListener("pointerup", pointerUp, true);
+      document.removeEventListener("pointercancel", pointerUp, true);
+      document.defaultView.removeEventListener("blur", clearPointers);
+    };
+  }, [controlsRef, modelRef, gl, invalidate]);
+
   return null;
 }
 
@@ -176,12 +280,14 @@ export const BodyMap = forwardRef(function BodyMap(
             enableDamping
             dampingFactor={0.12}
             rotateSpeed={0.65}
+            zoomToCursor
             minDistance={0.5}
             maxDistance={7}
             minPolarAngle={Math.PI * 0.08}
             maxPolarAngle={Math.PI * 0.92}
             enablePan={false}
           />
+          <TouchZoomAnchor controlsRef={controlsRef} modelRef={modelRef} />
           <Suspense fallback={null}>
             <group ref={modelRef}>
               <Bvh firstHitOnly={false}>
