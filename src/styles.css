@@ -281,13 +281,18 @@ input:focus-visible {
 .sex-option.is-selected:hover {
   background: var(--accent-hover);
 }
-.rotation-controls {
+.rotation-controls,
+.vertical-controls {
   position: absolute;
   right: -6px;
   top: 5px;
   display: flex;
   align-items: center;
   pointer-events: auto;
+}
+.vertical-controls {
+  right: auto;
+  left: -6px;
 }
 .rotate-button {
   width: 32px;
@@ -910,7 +915,6 @@ input:focus-visible {
 }
 @media (max-width: 359px) {
   .sex-switch {
-    transform: translateX(-10px);
     gap: 6px;
   }
   .sex-option {

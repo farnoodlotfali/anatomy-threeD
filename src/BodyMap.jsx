@@ -26,6 +26,7 @@ import {
   Plane,
   Raycaster,
   Spherical,
+  TOUCH,
   Vector2,
   Vector3,
 } from "three";
@@ -36,6 +37,7 @@ import { nameFor } from "./anatomy.js";
 
 const MODEL_URLS = { male: maleUrl, female: femaleUrl };
 const TARGET = new Vector3(0, 0.91, 0);
+const ZOOM_TOUCHES = { TWO: TOUCH.DOLLY_PAN };
 
 class ViewerBoundary extends Component {
   state = { failed: false };
@@ -120,12 +122,6 @@ function TouchZoomAnchor({ controlsRef, modelRef }) {
     let pinching = false;
 
     function updateRay(controls) {
-      const [first, second] = [...pointers.values()];
-      const bounds = element.getBoundingClientRect();
-      pointer.set(
-        ((first.x + second.x) / 2 - bounds.left) / bounds.width * 2 - 1,
-        -((first.y + second.y) / 2 - bounds.top) / bounds.height * 2 + 1,
-      );
       controls.object.updateMatrixWorld();
       raycaster.setFromCamera(pointer, controls.object);
     }
@@ -134,6 +130,13 @@ function TouchZoomAnchor({ controlsRef, modelRef }) {
       const controls = controlsRef.current;
       pinching = false;
       if (pointers.size !== 2 || !controls?.enabled) return;
+      const [first, second] = [...pointers.values()];
+      const bounds = element.getBoundingClientRect();
+      // Keep the initial pinch point fixed; finger movement must not pan the view.
+      pointer.set(
+        ((first.x + second.x) / 2 - bounds.left) / bounds.width * 2 - 1,
+        -((first.y + second.y) / 2 - bounds.top) / bounds.height * 2 + 1,
+      );
       updateRay(controls);
       const meshes = [];
       modelRef.current?.traverseVisible((object) => {
@@ -232,6 +235,21 @@ export const BodyMap = forwardRef(function BodyMap(
           .add(new Vector3().setFromSpherical(spherical));
         controls.update();
       },
+      moveVertical(direction) {
+        const controls = controlsRef.current;
+        if (!controls) return;
+        const camera = controls.object;
+        const step = controls.getDistance() * 2 *
+          Math.tan(MathUtils.degToRad(camera.fov / 2)) * 0.14;
+        const bounds = modelRef.current && new Box3().setFromObject(modelRef.current);
+        const nextY = controls.target.y + direction * step;
+        const targetY = bounds && !bounds.isEmpty()
+          ? MathUtils.clamp(nextY, bounds.min.y, bounds.max.y)
+          : nextY;
+        camera.position.y += targetY - controls.target.y;
+        controls.target.y = targetY;
+        controls.update();
+      },
       zoom(factor) {
         const controls = controlsRef.current;
         if (!controls) return;
@@ -280,6 +298,7 @@ export const BodyMap = forwardRef(function BodyMap(
             enableDamping
             dampingFactor={0.12}
             rotateSpeed={0.65}
+            touches={ZOOM_TOUCHES}
             zoomToCursor
             minDistance={0.5}
             maxDistance={7}

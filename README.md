@@ -20,7 +20,7 @@ npm run preview
 
 - Male and female anatomy models, served locally from the installed package.
 - Persian and English structure search, keyboard navigation, and Persian labels for all 147 catalog entries.
-- Drag or use the rotation buttons to turn the body; pinch or scroll to zoom.
+- Use the left/right arrows to rotate and the up/down arrows to shift the focus vertically. Touch gestures only zoom: pinch over an area to zoom into it. On desktop, drag to rotate or scroll to zoom.
 - The detailed inspection panel toggles seven body systems and provides zoom and reset controls.
 - Selecting a structure opens a modal bottom sheet with its actual 3D mesh and a short Persian description. Drag the preview to rotate it.
 - Activity history, a study checklist, and a profile name are stored in this browser using local storage.

@@ -4,6 +4,8 @@ export function Icon({ name, className = '', ...props }) {
     close: <path d="m6 6 12 12M18 6 6 18" />,
     'arrow-right': <><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M8 12h8m-4-4 4 4-4 4" stroke="var(--viewer-bg)" /></>,
     'arrow-left': <><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M16 12H8m4-4-4 4 4 4" stroke="var(--viewer-bg)" /></>,
+    'arrow-up': <><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M12 16V8m-4 4 4-4 4 4" stroke="var(--viewer-bg)" /></>,
+    'arrow-down': <><circle cx="12" cy="12" r="9.5" fill="currentColor" stroke="none" /><path d="M12 8v8m-4-4 4 4 4-4" stroke="var(--viewer-bg)" /></>,
     male: <><circle cx="11" cy="13" r="7.5" /><path d="m16.2 7.8 4-4m-5 0h5v5M8 12v.1m6-.1v.1m-6 3c1.5 1.5 3.5 1.5 5 0M5 8.5l3 1L10 6" /></>,
     female: <><circle cx="12" cy="10" r="7.5" /><path d="M12 17.5V22m-3-2h6M6 6l3 2 3-4 3 4 3-2M9 10v.1m6-.1v.1m-6 3c1.5 1.5 3.5 1.5 5 0" /></>,
     expand: <><rect x="3" y="3" width="18" height="18" rx="5" fill="currentColor" stroke="none" /><path d="M7 12V7h5m-5 5 5-5m5 5v5h-5m5-5-5 5" stroke="var(--viewer-bg)" strokeWidth="1.7" /></>,

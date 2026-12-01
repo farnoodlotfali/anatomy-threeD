@@ -128,9 +128,13 @@ export default function App() {
             </div>}
           </div>
           <div className="model-toolbar">
-            <div className="rotation-controls" aria-label="چرخاندن مدل">
+            <div className="rotation-controls" role="group" aria-label="چرخاندن مدل">
               <button type="button" className="rotate-button" aria-label="چرخش به راست" onClick={() => viewerRef.current?.rotate(1)}><Icon name="arrow-right" /></button>
               <button type="button" className="rotate-button" aria-label="چرخش به چپ" onClick={() => viewerRef.current?.rotate(-1)}><Icon name="arrow-left" /></button>
+            </div>
+            <div className="vertical-controls" role="group" aria-label="جابجایی عمودی نما">
+              <button type="button" className="rotate-button" aria-label="جابجایی نما به بالا" title="جابجایی نما به بالا" onClick={() => viewerRef.current?.moveVertical(1)}><Icon name="arrow-up" /></button>
+              <button type="button" className="rotate-button" aria-label="جابجایی نما به پایین" title="جابجایی نما به پایین" onClick={() => viewerRef.current?.moveVertical(-1)}><Icon name="arrow-down" /></button>
             </div>
             <div className="sex-switch" role="group" aria-label="انتخاب مدل بدن">
               <button type="button" className={`sex-option${sex === 'male' ? ' is-selected' : ''}`} aria-pressed={sex === 'male'} onClick={() => changeSex('male')}><Icon name="male" /><span>مرد</span></button>
